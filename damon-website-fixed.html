@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Damon — Founder. Operator. Category Builder.</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #080808;
+    --white: #F2EDE4;
+    --orange: #E8560A;
+    --dim: #111;
+    --muted: #555;
+    --border: #1a1a1a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  .nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 22px 48px;
+    display: flex; justify-content: space-between; align-items: center;
+    transition: background 0.3s, border-color 0.3s;
+    border-bottom: 1px solid transparent;
+  }
+  .nav.scrolled {
+    background: rgba(8,8,8,0.95);
+    border-color: var(--border);
+    backdrop-filter: blur(12px);
+  }
+  .nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 4px; color: var(--white); text-decoration: none; }
+  .nav-links { display: flex; gap: 36px; }
+  .nav-links a {
+    font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--orange); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+    gap: 80px;
+    padding: 0 48px 80px;
+    position: relative; overflow: hidden;
+  }
+  .hero-content {
+    display: flex; 
+    flex-direction: column; 
+    justify-content: flex-end;
+    position: relative;
+    animation: fadeUp 1s ease 0.2s both;
+  }
+  .hero-photo {
+    position: relative;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-end;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .hero-photo img {
+    width: 100%;
+    height: 80vh;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 0;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 70% 40%, rgba(232,86,10,0.13) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 15% 80%, rgba(217,48,37,0.07) 0%, transparent 50%),
+      var(--black);
+  }
+  .hero-line {
+    position: absolute; top: 0; left: 48px;
+    width: 1px; height: 100%;
+    background: linear-gradient(to bottom, transparent, var(--border) 20%, var(--border) 80%, transparent);
+    opacity: 0.5;
+  }
+  .hero-label {
+    font-family: 'Space Mono', monospace; font-size: 10px;
+    letter-spacing: 3px; color: var(--muted); margin-bottom: 28px;
+    position: relative;
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(80px, 13vw, 200px);
+    line-height: 0.88; letter-spacing: -2px;
+    position: relative;
+  }
+  .orange { color: var(--orange); }
+  .hero-sub {
+    margin-top: 40px;
+    display: flex; align-items: flex-end; justify-content: space-between;
+    position: relative;
+  }
+  .hero-desc { font-size: 15px; color: #666; line-height: 1.75; max-width: 360px; font-weight: 300; }
+  .hero-tags { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .tag {
+    font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: 2px;
+    text-transform: uppercase; padding: 6px 14px;
+    border: 1px solid var(--border); color: var(--muted);
+  }
+  .tag.hot { border-color: var(--orange); color: var(--orange); background: rgba(232,86,10,0.05); }
+
+  /* MARQUEE */
+  .marquee-wrap {
+    overflow: hidden; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    padding: 14px 0; background: var(--dim);
+  }
+  .marquee-track {
+    display: flex; white-space: nowrap;
+    animation: marquee 22s linear infinite;
+  }
+  .marquee-item {
+    font-family: 'Bebas Neue', sans-serif; font-size: 16px;
+    letter-spacing: 4px; color: #444; padding: 0 48px; flex-shrink: 0;
+  }
+
+  /* STATS */
+  .stats-bar {
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    padding: 36px 48px; display: flex;
+  }
+  .stat { flex: 1; padding: 0 36px; border-right: 1px solid var(--border); }
+  .stat:first-child { padding-left: 0; }
+  .stat:last-child { border-right: none; }
+  .stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 52px; color: var(--orange); line-height: 1; margin-bottom: 4px; }
+  .stat-label { font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+
+  /* SECTIONS */
+  .section { padding: 120px 48px; position: relative; }
+  .section-label {
+    font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: 4px;
+    text-transform: uppercase; color: var(--orange); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .section-label::after { content: ''; width: 48px; height: 1px; background: var(--orange); }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 7vw, 100px);
+    line-height: 0.9; margin-bottom: 64px;
+  }
+
+  /* ABOUT */
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+  .about-text p { font-size: 16px; line-height: 1.85; color: #888; margin-bottom: 22px; font-weight: 300; }
+  .about-text p strong { color: var(--white); font-weight: 500; }
+  .highlight-item { padding: 26px 0; border-bottom: 1px solid var(--border); display: flex; gap: 22px; align-items: flex-start; }
+  .highlight-num { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--orange); flex-shrink: 0; padding-top: 2px; }
+  .highlight-text { font-size: 14px; color: #666; line-height: 1.65; }
+  .highlight-text strong { color: var(--white); }
+
+  /* VENTURES */
+  .ventures-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: var(--border); }
+  .venture-card {
+    background: var(--black); padding: 44px 36px;
+    position: relative; overflow: hidden;
+    transition: background 0.3s;
+    border-left: 3px solid transparent;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .venture-card:hover { background: var(--dim); border-left-color: var(--orange); }
+  .venture-year { font-family: 'Space Mono', monospace; font-size: 9px; color: #444; letter-spacing: 2px; margin-bottom: 18px; }
+  .venture-name { font-family: 'Bebas Neue', sans-serif; font-size: 30px; letter-spacing: 1px; margin-bottom: 10px; line-height: 1; }
+  .venture-desc { font-size: 13px; color: var(--muted); line-height: 1.7; }
+  .venture-status {
+    display: inline-block; margin-top: 18px;
+    font-family: 'Space Mono', monospace; font-size: 8px; letter-spacing: 2px;
+    text-transform: uppercase; padding: 4px 10px; border: 1px solid #222; color: #444;
+  }
+  .venture-status.active { border-color: var(--orange); color: var(--orange); }
+
+  /* ABV */
+  .abv-section { background: #0e0e0e; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .abv-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+  .abv-text p { font-size: 15px; color: #888; line-height: 1.85; margin-bottom: 18px; font-weight: 300; }
+  .abv-text p strong { color: var(--white); }
+  .abv-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--border); }
+  .metric-box { background: var(--black); padding: 28px 24px; }
+  .metric-val { font-family: 'Bebas Neue', sans-serif; font-size: 38px; color: var(--orange); line-height: 1; margin-bottom: 6px; }
+  .metric-label { font-family: 'Space Mono', monospace; font-size: 8px; letter-spacing: 2px; text-transform: uppercase; color: #444; }
+
+  /* CONTACT */
+  .contact-section { text-align: center; padding: 160px 48px; position: relative; overflow: hidden; }
+  .contact-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(232,86,10,0.07) 0%, transparent 70%); pointer-events: none; }
+  .contact-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(64px, 10vw, 140px); line-height: 0.9; margin-bottom: 28px; }
+  .contact-desc { font-size: 15px; color: var(--muted); max-width: 440px; margin: 0 auto 52px; line-height: 1.75; font-weight: 300; }
+  .cta-btn {
+    display: inline-block; padding: 18px 52px;
+    background: var(--orange); color: var(--black);
+    font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 3px;
+    text-transform: uppercase; text-decoration: none; font-weight: 700;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .cta-btn:hover { background: var(--white); transform: translateY(-2px); }
+  .contact-alts { margin-top: 36px; display: flex; justify-content: center; gap: 40px; }
+  .contact-alts a {
+    font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: 2px;
+    color: #444; text-decoration: none; text-transform: uppercase; transition: color 0.2s;
+  }
+  .contact-alts a:hover { color: var(--orange); }
+
+  /* FOOTER */
+  .footer {
+    border-top: 1px solid var(--border); padding: 28px 48px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 3px; }
+  .footer-copy { font-family: 'Space Mono', monospace; font-size: 9px; color: #444; letter-spacing: 1px; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(36px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .js-loaded .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 768px) {
+    .nav { padding: 18px 24px; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; gap: 40px; padding: 0 24px 60px; }
+    .hero-photo { height: 50vh; justify-content: center; }
+    .hero-photo img { height: 50vh; width: 100%; object-fit: cover; }
+    .section { padding: 80px 24px; }
+    .stats-bar { padding: 24px; flex-wrap: wrap; gap: 20px; }
+    .stat { flex: 1 1 40%; border-right: none; padding: 0; }
+    .about-grid { grid-template-columns: 1fr; gap: 40px; }
+    .ventures-grid { grid-template-columns: 1fr; }
+    .abv-inner { grid-template-columns: 1fr; gap: 40px; }
+    .footer { flex-direction: column; gap: 12px; text-align: center; }
+    .hero-sub { flex-direction: column; gap: 24px; align-items: flex-start; }
+    .hero-tags { align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <a href="#" class="nav-logo">DAMON</a>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#ventures">Ventures</a>
+    <a href="#abv">ABV</a>
+    <a href="#automation">Automation</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-line"></div>
+  
+  <div class="hero-content">
+    <div class="hero-label">SG-BASED FOUNDER — EST. 2002</div>
+    <h1 class="hero-title">
+      DAMON<br>
+      <span class="orange">BUILDS</span><br>
+      DEMAND.
+    </h1>
+    <div class="hero-sub">
+      <p class="hero-desc">
+        Founder. Operator. Category builder. From street magic to frozen popsicles — the through-line is always the same: turn attention into momentum, momentum into money.
+      </p>
+      <div class="hero-tags">
+        <div class="tag hot">ACTIVE — AIR BATU VIRAL</div>
+        <div class="tag">SG · MY · GLOBAL</div>
+        <div class="tag">10+ BUSINESSES</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-photo">
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==" alt="Damon" style="background: #333;">
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">SALES $1M+/YR</span>
+    <span class="marquee-item">TIKTOK LIVE $1,750/SESSION</span>
+    <span class="marquee-item">CATEGORY BUILDER</span>
+    <span class="marquee-item">SAME-DAY FULFILMENT</span>
+    <span class="marquee-item">5.0 TIKTOK RATING</span>
+    <span class="marquee-item">13+ RETAIL DOORS</span>
+    <span class="marquee-item">DEMAND ACTIVATOR</span>
+    <span class="marquee-item">SALES $1M+/YR</span>
+    <span class="marquee-item">TIKTOK LIVE $1,750/SESSION</span>
+    <span class="marquee-item">CATEGORY BUILDER</span>
+    <span class="marquee-item">SAME-DAY FULFILMENT</span>
+    <span class="marquee-item">5.0 TIKTOK RATING</span>
+    <span class="marquee-item">13+ RETAIL DOORS</span>
+    <span class="marquee-item">DEMAND ACTIVATOR</span>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat reveal">
+    <div class="stat-num">$1M+</div>
+    <div class="stat-label">Revenue / Year</div>
+  </div>
+  <div class="stat reveal">
+    <div class="stat-num">10+</div>
+    <div class="stat-label">Businesses Built</div>
+  </div>
+  <div class="stat reveal">
+    <div class="stat-num">50%+</div>
+    <div class="stat-label">Net Margin (ABV Live)</div>
+  </div>
+  <div class="stat reveal">
+    <div class="stat-num">4</div>
+    <div class="stat-label">Languages Spoken</div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="section" id="about">
+  <div class="section-label">About</div>
+  <h2 class="section-title reveal">THE<br>OPERATOR.</h2>
+  
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <p>I'm Damon — a <strong>Singapore-based founder-operator</strong> who has built and exited businesses across education, logistics, alcohol delivery, and consumer FMCG. My edge isn't one thing. It's the combination of sales instinct, operational execution, and an obsession with how demand actually moves.</p>
+      <p>I started performing <strong>street magic at 14</strong> — drawing crowds in school canteens, shopping malls, and clubs. That taught me something no business school could: how to hold attention, read a room, and convert energy into action.</p>
+      <p>Today I work with <strong>Air Batu Viral</strong> — a frozen popsicle brand that consistently outsells Nestlé, Walls, and Ben & Jerry's in every door it's in. Not because of bigger budgets. Because of a better system.</p>
+    </div>
+
+    <div class="reveal">
+      <div class="highlight-item">
+        <span class="highlight-num">01</span>
+        <div class="highlight-text"><strong>Natural demand activator.</strong> I can go live on TikTok and generate $1,000–$4,000+ in under an hour — including in-store visits driven by the live. That's not luck. That's a repeatable engine. For products that cost just $1–$3.</div>
+      </div>
+      <div class="highlight-item">
+        <span class="highlight-num">02</span>
+        <div class="highlight-text"><strong>Deep logistics DNA.</strong> I've managed 50+ drivers, built a Ninja Van contractor operation, and exited Singapore's first alcohol delivery app. Fulfilment is a weapon I know how to use.</div>
+      </div>
+      <div class="highlight-item">
+        <span class="highlight-num">03</span>
+        <div class="highlight-text"><strong>Sells from conviction.</strong> No script. No targets. I believe in what I sell, and customers feel it. Best day: $12,000. Best month: $110,000.</div>
+      </div>
+      <div class="highlight-item">
+        <span class="highlight-num">04</span>
+        <div class="highlight-text"><strong>Pattern recognizer.</strong> I see leverage, bottlenecks, and distribution angles fast — across industries, channels, and markets.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VENTURES -->
+<section class="section" id="ventures" style="padding-top:0">
+  <div class="section-label">Track Record</div>
+  <h2 class="section-title reveal">VENTURES.</h2>
+
+  <div class="ventures-grid reveal">
+    <div class="venture-card">
+      <div class="venture-year">2002 — 2013</div>
+      <div class="venture-name">Street Magic</div>
+      <div class="venture-desc">Performed across Singapore for over a decade. Interviewed by Mediacorp. Drew crowds at clubs, malls, and schools. The original training ground for crowd psychology and live performance.</div>
+      <div class="venture-status">Foundation</div>
+    </div>
+
+    <div class="venture-card">
+      <div class="venture-year">2011 — 2013</div>
+      <div class="venture-name">Headphones Biz</div>
+      <div class="venture-desc">Started with 6 units. Scaled to 600 boxes/day at peak. Customers became wholesalers. Club DJs buying direct. Best single sale: $900. First proof that small can scale fast.</div>
+      <div class="venture-status">Exited</div>
+    </div>
+
+    <div class="venture-card">
+      <div class="venture-year">~2012</div>
+      <div class="venture-name">Enrichment Centre</div>
+      <div class="venture-desc">Operated at age 21. Major clients included China Construction Pte Ltd. Hired Sivakumar Palakrishnan — multiple international award-winning actor — for a kids enrichment programme. Spotted and fixed a struggling tenant's business model — he went on to open his own centre that still operates.</div>
+      <div class="venture-status">Exited</div>
+    </div>
+
+    <div class="venture-card">
+      <div class="venture-year">2014</div>
+      <div class="venture-name">Training & Education</div>
+      <div class="venture-desc">Certified Google digital marketer. Taught app development and digital marketing to government orgs, schools, and preschools. Hit $1M revenue in one year.</div>
+      <div class="venture-status">Exited</div>
+    </div>
+
+    <div class="venture-card">
+      <div class="venture-year">2017 — 2018</div>
+      <div class="venture-name">Energy Drink Distributor</div>
+      <div class="venture-desc">Distributed canned energy drinks across Singapore. Top client was F Club — one of Singapore's premier nightclubs in the Clarke Quay region. Sold the business off.</div>
+      <div class="venture-status">Sold</div>
+    </div>
+
+    <div class="venture-card">
+      <div class="venture-year">2015 — 2019</div>
+      <div class="venture-name">Logistics & Manpower</div>
+      <div class="venture-desc">Built a large-scale delivery and manpower operation. Became a major Ninja Van contractor. 50+ staff and drivers. Millions of packages delivered. Deep operational infrastructure.</div>
+      <div class="venture-status">Exited 2019</div>
+    </div>
+
+    <div class="venture-card">
+      <div class="venture-year">2019 — 2022</div>
+      <div class="venture-name">Fast Fast Mabok</div>
+      <div class="venture-desc">Built Singapore's first alcohol delivery app — customer app, driver app, ops dashboard. Covered by TheSmartLocal. Speaker at Home Delivery Asia 2021. Record: 2 minutes from order confirmation to home delivered. Sold in 2022.</div>
+      <div class="venture-status">Sold 2022</div>
+    </div>
+
+    <div class="venture-card">
+      <div class="venture-year">2023 — 2025</div>
+      <div class="venture-name">Family Shop Bukit Panjang</div>
+      <div class="venture-desc">Neighborhood convenience store generating ~S$80,000/month in revenue. Customers traveled from as far as Pasir Ris to buy from the store — proof of real pull beyond walk-in traffic. Operated a Grab partnership, sharpening platform distribution instincts. The operational bridge that led directly into Air Batu Viral.</div>
+      <div class="venture-status">Exited</div>
+    </div>
+  </div>
+</section>
+
+<!-- ABV -->
+<section class="section abv-section" id="abv">
+  <div class="section-label">Current Venture</div>
+  <h2 class="section-title reveal">AIR BATU<br>VIRAL.</h2>
+
+  <div class="abv-inner">
+    <div class="abv-text reveal">
+      <p><strong>Air Batu Viral is not a popsicle business.</strong> It's a high-velocity consumer distribution platform hiding inside a nostalgic frozen product.</p>
+      <p>We activate demand through TikTok Live, fulfil same-day across Singapore, and push that proof into physical retail — where we consistently outsell Nestlé, Walls, and Ben & Jerry's side by side.</p>
+      <p>The real moat is the system: <strong>live commerce + same-day fulfilment + freezer distribution + IP defensibility.</strong> Each layer reinforces the next.</p>
+      <p>Currently operating across 13+ store freezers in Singapore, with expansion into Malaysia, Indonesia, and the broader Asian diaspora market in progress.</p>
+    </div>
+
+    <div class="abv-metrics reveal">
+      <div class="metric-box">
+        <div class="metric-val">$1,750</div>
+        <div class="metric-label">Best Live Session (Bankable)</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-val">50.2%</div>
+        <div class="metric-label">Net Margin (Live Sessions)</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-val">5.0★</div>
+        <div class="metric-label">TikTok Shop Rating</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-val">26.4%</div>
+        <div class="metric-label">Household Reorder Rate</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-val">13+</div>
+        <div class="metric-label">Retail Freezer Doors</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-val">$20K</div>
+        <div class="metric-label">Monthly Revenue</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AUTOMATION & AI -->
+<section class="section" id="automation">
+  <div class="section-label">Currently Active</div>
+  <h2 class="section-title reveal">AUTOMATION<br>& AI SYSTEMS.</h2>
+
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <p>Builds and deploys working systems at speed — spanning sales automation, operational workflows, AI-assisted webpages, and internal dashboards. <strong>Focused on replacing manual effort with scalable processes</strong> that improve clarity, execution speed, and consistency.</p>
+      <p>Designed automation workflows for sales, fulfilment, reporting, and customer communication. Built AI-assisted systems that reduced manual coordination and streamlined operations.</p>
+      <p><strong>Replaced the equivalent of an 8-hour daily manual process with always-on AI automation</strong> — cutting estimated annual cost from $97,500 to approximately $2,500.</p>
+    </div>
+
+    <div class="reveal">
+      <div class="highlight-item">
+        <span class="highlight-num">01</span>
+        <div class="highlight-text"><strong>AI-powered build acceleration.</strong> Created webpages and digital assets rapidly using AI-powered build tools to accelerate launch timelines and reduce development overhead.</div>
+      </div>
+      <div class="highlight-item">
+        <span class="highlight-num">02</span>
+        <div class="highlight-text"><strong>Connected operating systems.</strong> Integrated forms, data, alerts, and internal workflows into unified systems that eliminate coordination gaps and manual handoffs.</div>
+      </div>
+      <div class="highlight-item">
+        <span class="highlight-num">03</span>
+        <div class="highlight-text"><strong>Scalable process design.</strong> Structured systems for repeatability, visibility, and scale — turning founder-dependent workflows into automated engines.</div>
+      </div>
+      <div class="highlight-item">
+        <span class="highlight-num">04</span>
+        <div class="highlight-text"><strong>Cost-effective automation.</strong> Built solutions that deliver enterprise-level functionality at startup budgets, focusing on maximum impact per dollar invested.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact-section" id="contact">
+  <div class="contact-bg"></div>
+  <div class="section-label" style="justify-content:center">Contact</div>
+  <h2 class="contact-title reveal">LET'S<br><span class="orange">TALK.</span></h2>
+  <p class="contact-desc reveal">
+    Got a project that needs someone who can activate demand, move fast, and make things work in the real world? Let's talk.
+  </p>
+  <a href="/cdn-cgi/l/email-protection#cdaaacbfb8a9ace3aea2be8daaa0aca4a1e3aea2a0" class="cta-btn reveal">GET IN TOUCH</a>
+  <div class="contact-alts reveal">
+    <a href="https://www.tiktok.com/@oldschoolpopsicles">TikTok</a>
+    <a href="https://www.instagram.com/oldschoolpopsicles">Instagram</a>
+    <a href="https://wa.me/6589507099">WhatsApp</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-logo">DAMON</div>
+  <div class="footer-copy">© 2026 — Singapore</div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  // Nav scroll effect
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.05, rootMargin: "0px 0px -20px 0px" });
+
+  document.body.classList.add("js-loaded");
+  reveals.forEach(el => {
+    observer.observe(el);
+    // Immediately reveal if already in viewport
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight && rect.bottom >= 0) {
+      el.classList.add("visible");
+    }
+  });
+
+  // Smooth scroll for nav links
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+      e.preventDefault()
